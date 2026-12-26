@@ -49,4 +49,4 @@ jobs:
           arduino-cli core update-index
           arduino-cli core install esp32:esp32@${{ matrix.core }}
       - name: Compile crash unit (plain, SIM800L, Wi-Fi, no Bluetooth carry-out, V2V, Wokwi simulator)
-        run: hardware/compile-all.sh
+        run: bash hardware/compile-all.sh
