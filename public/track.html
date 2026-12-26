@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live crash tracking</title><link rel="stylesheet" href="app.css">
+<script src="lib/triage.js"></script><script src="lib/requests.js"></script></head>
+<body>
+<header><a class="brand" href="./"><span class="mark"></span>Fall <em>Guard</em></a><span class="ctx">Live tracking</span><span style="margin-left:auto"></span></header>
+<main class="narrow">
+  <div class="card" id="err" hidden><h2 data-n="01">This link has expired or is unknown.</h2><p>Call 112 if you are worried.</p></div>
+  <div id="body" hidden>
+    <div class="card"><div class="grid">
+      <div><div class="mute">Time since crash</div><div class="big" id="since">–</div></div>
+      <div><div class="mute">Status</div><div class="big" style="font-size:26px" id="status" aria-live="polite">–</div></div>
+      <div><div class="mute">Going to</div><div style="font-size:18px" id="hosp">–</div></div>
+    </div>
+    <p id="rahat" hidden style="margin:12px 0 0;font-size:15px;padding:6px 8px"></p>
+    <p class="mute" id="wear" hidden style="margin:12px 0 0">The rider's wearable is connected: their heart rate goes to the hospital desk only.</p>
+    <div class="row" style="margin-top:12px"><a class="btn" id="maps" target="_blank">Open location in Maps</a><a class="btn red" href="tel:112">Call 112</a></div></div>
+    <div class="card" id="reqCard" hidden><h2 data-n="02">Hospitals contacted</h2><div id="reqs"></div></div>
+    <div class="card"><h2 data-n="03">Timeline</h2><ol id="tl" class="mute"></ol></div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id), t = new URLSearchParams(location.search).get("t");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const LABEL = { alerted: "Hospital alerted", accepted: "Hospital accepted", arrived: "At hospital", closed: "Closed" };
+async function tick() {
+  const r = await fetch(`api/track/${encodeURIComponent(t)}`).catch(() => null);
+  if (!r || !r.ok) { $("err").hidden = false; $("body").hidden = true; return; }
+  const i = await r.json(); $("body").hidden = false;
+  $("since").textContent = Math.floor((Date.now() - i.t) / 60000) + " min";
+  const st = (LABEL[i.status] || i.status) + (i.riderOk ? " · rider says OK" : "");
+  if ($("status").textContent !== st) $("status").textContent = st;   // live region: announce changes only, not every 5 s poll
+  const rq = i.requests, none = rq && rq.state === "exhausted";
+  $("hosp").textContent = none ? "No hospital confirmed yet: call 108 or 112" : `${i.hospitalName} (about ${i.etaMin} min${i.etaSource === "road" ? " by road" : ", estimate"})${rq && rq.state === "asking" ? ", waiting for it to confirm" : ""}`;
+  // PM-RAHAT (lib/triage.js): the free-treatment line only for a designated hospital, otherwise "unverified".
+  const TR = window.GHTriage && window.GHTriage.RAHAT ? window.GHTriage : null, d = i.pmRahatDesignated;
+  $("rahat").hidden = !TR || none || !i.hospitalName;
+  if (TR) { $("rahat").dataset.rahat = d === true ? "designated" : "unverified"; $("rahat").className = d === true ? "low" : "mute";
+    $("rahat").textContent = d === true ? TR.RAHAT.freeLine + "." : (d === false ? "Not PM-RAHAT designated" : TR.RAHAT.unverifiedLine) + ". Treatment must not wait for payment."; }
+  $("reqCard").hidden = !rq || !window.RRRequests;
+  if (rq && window.RRRequests) $("reqs").innerHTML = RRRequests.panel(rq);
+  $("maps").href = `https://maps.google.com/?q=${i.lat},${i.lon}`;
+  $("wear").hidden = !i.wearable;   // never the readings themselves (privacy): see docs/wearables.md
+  $("tl").innerHTML = i.timeline.map(e => `<li>${new Date(e.at).toLocaleTimeString()} — ${esc(e.what)}</li>`).join("");
+}
+tick(); setInterval(tick, 5000);
+</script>
+</body></html>

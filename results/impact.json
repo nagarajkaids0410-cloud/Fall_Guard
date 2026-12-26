@@ -1,0 +1,2920 @@
+{
+ "note": "model, not an outcome measurement; all inputs are assumptions (see IMPACT.md)",
+ "n": 20000,
+ "seed": 20261215,
+ "route": {
+  "km": 47.8,
+  "points": [
+   {
+    "name": "Cuttack (NH-16, approximate)",
+    "lat": 20.455,
+    "lon": 85.865
+   },
+   {
+    "name": "Phulnakhara (approximate)",
+    "lat": 20.383,
+    "lon": 85.845
+   },
+   {
+    "name": "Palasuni Chhak",
+    "lat": 20.3002,
+    "lon": 85.8648
+   },
+   {
+    "name": "Rasulgarh",
+    "lat": 20.2997,
+    "lon": 85.8626
+   },
+   {
+    "name": "Acharya Vihar to Satsang Vihar",
+    "lat": 20.2956,
+    "lon": 85.8295
+   },
+   {
+    "name": "Khandagiri",
+    "lat": 20.2661,
+    "lon": 85.7832
+   },
+   {
+    "name": "Khandagiri Chhak to Kolathia Chhak",
+    "lat": 20.2541,
+    "lon": 85.7833
+   },
+   {
+    "name": "Aiginia",
+    "lat": 20.2496,
+    "lon": 85.7834
+   },
+   {
+    "name": "Patrapada",
+    "lat": 20.244,
+    "lon": 85.7728
+   },
+   {
+    "name": "Batabhuasuni temple, Janla",
+    "lat": 20.2201,
+    "lon": 85.7155
+   },
+   {
+    "name": "Gangapada Chhak",
+    "lat": 20.2074,
+    "lon": 85.6735
+   },
+   {
+    "name": "Pitapali Chhak",
+    "lat": 20.197,
+    "lon": 85.6559
+   },
+   {
+    "name": "Khordha (NH-16, approximate)",
+    "lat": 20.182,
+    "lon": 85.62
+   }
+  ]
+ },
+ "defaults": {
+  "nightShare": {
+   "v": 0.3,
+   "range": [
+    0.15,
+    0.45
+   ],
+   "src": "morth2022",
+   "note": "share of crashes 18:00–06:00. MoRTH 2022 puts 20.4% in 18:00–21:00 alone, so 18:00–06:00 is above that; 0.30 is our assumption"
+  },
+  "unwitnessedNight": {
+   "v": 0.3,
+   "range": [
+    0,
+    0.6
+   ],
+   "src": "plevin",
+   "note": "share of night crashes nobody sees happen. Assumption; no Indian figure found. US rural data: 8% of fatalities notified after 30 min"
+  },
+  "unwitnessedDay": {
+   "v": 0.05,
+   "range": [
+    0,
+    0.15
+   ],
+   "src": "plevin",
+   "note": "share of day crashes nobody sees happen. Assumption"
+  },
+  "discoverWitnessed": {
+   "v": {
+    "median": 2,
+    "p90": 5
+   },
+   "src": "plevin",
+   "note": "minutes from crash to a witness calling. US median 2–3 min"
+  },
+  "discoverUnwitnessed": {
+   "v": {
+    "median": 30,
+    "p90": 120
+   },
+   "src": "plevin",
+   "note": "minutes until a passer-by finds an unwitnessed crash. Assumption; US cases found next morning exist"
+  },
+  "locateVoice": {
+   "v": {
+    "median": 5,
+    "p90": 25
+   },
+   "src": "drill",
+   "note": "minutes for 112/108 to place a voice caller on the map. Assumption; the 37-min drill sits at the 95th percentile of this choice"
+  },
+  "privateTransport": {
+   "v": 0.5,
+   "range": [
+    0.1,
+    0.9
+   ],
+   "src": "soni",
+   "note": "share of witnessed crashes where bystanders drive the victim instead of waiting for an ambulance. 54% non-ambulance arrivals at AIIMS Delhi (Soni 2019), 90% at Thrissur (Mathew 2024)"
+  },
+  "privateLoad": {
+   "v": [
+    3,
+    10
+   ],
+   "src": null,
+   "note": "minutes to load the victim into a car or auto. Assumption, no source (uniform)"
+  },
+  "ambulanceResponse": {
+   "v": {
+    "median": 18,
+    "p90": 35
+   },
+   "src": "statesman",
+   "note": "minutes from a located call to the ambulance at the scene. Odisha 108 average under 20 min (Statesman 2024); 35 min rural target as p90 (RESEARCH.md, not re-checked)"
+  },
+  "onScene": {
+   "v": [
+    5,
+    15
+   ],
+   "src": null,
+   "note": "minutes on scene before leaving. Assumption, no source (uniform)"
+  },
+  "firstNotCapable": {
+   "v": 0.5,
+   "range": [
+    0.2,
+    0.7
+   ],
+   "src": "dharap",
+   "note": "today, share of critical victims whose first facility cannot give trauma care. Proxy: 49.1% referred (Soni 2019), 70% transferred (Dharap 2017), both measured at tertiary centres"
+  },
+  "transferDoor": {
+   "v": {
+    "median": 60,
+    "p90": 180
+   },
+   "src": "dharap",
+   "note": "minutes at the first facility before a transfer leaves. Assumption; Dharap 2017 found transferred patients reached tertiary care a median 5.10 h after injury vs 1.52 h for direct"
+  },
+  "adoption": {
+   "v": 1,
+   "range": [
+    0.05,
+    1
+   ],
+   "src": null,
+   "note": "share of riders carrying Fall Guard (and, in C, the unit). 1.0 = the effect per equipped rider"
+  },
+  "phoneSurvives": {
+   "v": 0.8,
+   "range": [
+    0.5,
+    0.95
+   ],
+   "src": null,
+   "note": "phone works after the crash. Assumption, no source"
+  },
+  "phoneDetects": {
+   "v": 0.8,
+   "range": [
+    0.5,
+    1
+   ],
+   "src": null,
+   "note": "phone is in ride mode with the screen on and the detector confirms the crash. Assumption: simulated recall is 100% (results/RESULTS.md) but real-world recall and screen-off gaps are unmeasured"
+  },
+  "dataCoverage": {
+   "v": 0.85,
+   "range": [
+    0.5,
+    1
+   ],
+   "src": null,
+   "note": "mobile data at the crash site; otherwise the SMS code is used. Assumption, no source"
+  },
+  "smsDelay": {
+   "v": [
+    0.5,
+    3
+   ],
+   "src": null,
+   "note": "minutes for the SMS fallback to reach the server. Assumption; not tested on a live gateway"
+  },
+  "unitDetects": {
+   "v": 0.85,
+   "range": [
+    0.5,
+    1
+   ],
+   "src": null,
+   "note": "crash unit confirms the crash. Assumption: simulated recall 100%, never run on a board"
+  },
+  "gsmCoverage": {
+   "v": 0.9,
+   "range": [
+    0.6,
+    1
+   ],
+   "src": null,
+   "note": "GSM signal for the unit's SMS module. Assumption, no source"
+  },
+  "falseAlarmShare": {
+   "v": 0.3,
+   "range": [
+    0,
+    0.8
+   ],
+   "src": null,
+   "note": "share of device alerts that are false. Assumption: the dispatcher verifies an alert by call-back before dispatch with this probability"
+  },
+  "verifyDelay": {
+   "v": {
+    "median": 3,
+    "p90": 8
+   },
+   "src": null,
+   "note": "minutes for a call-back check before dispatch. Assumption, no source"
+  },
+  "alertDispatch": {
+   "v": {
+    "median": 2,
+    "p90": 5
+   },
+   "src": null,
+   "note": "minutes from a GPS-pinned alert to an ambulance being sent. Assumption, no source"
+  },
+  "primaryDeclines": {
+   "v": 0.15,
+   "range": [
+    0,
+    0.5
+   ],
+   "src": null,
+   "note": "the chosen trauma hospital declines; the next capable one on lib/triage.js's list takes the patient. Assumption"
+  },
+  "bystanderUsesPage": {
+   "v": 0.2,
+   "range": [
+    0.05,
+    0.4
+   ],
+   "src": "grsp",
+   "note": "a witness uses the 3-tap web report. Assumption; 74% say they are unlikely to help (SaveLIFE), which caps willingness near 26%"
+  },
+  "reportTime": {
+   "v": [
+    1,
+    3
+   ],
+   "src": null,
+   "note": "minutes to open the page and send 3 taps. Assumption (uniform)"
+  },
+  "followsTraumaAdvice": {
+   "v": 0.5,
+   "range": [
+    0,
+    1
+   ],
+   "src": null,
+   "note": "bystanders driving the victim go to the trauma hospital the page names. Assumption"
+  }
+ },
+ "sources": {
+  "morth2022": "MoRTH, Road Accidents in India 2022, as reported by Deccan Herald (2 Nov 2023): 20.4% of accidents between 18:00 and 21:00; the six hours from midnight to 06:00 had the fewest. https://www.deccanherald.com/india/in-2022-most-accidents-reported-from-6-pm-9-pm-2753697",
+  "plevin": "Plevin RE, Kaufman R, Fraade-Blanar L, Bulger EM. Evaluating the potential benefits of advanced automatic crash notification. Prehosp Disaster Med 2017;32(2):156–164 (US FARS: median crash-to-notification 2 min urban, 3 min rural; 8% of rural fatalities over 30 min; two CIREN victims not found until the next morning). https://www.cambridge.org/core/product/CD911B9D16847D697EFC3D3AA1740798/core-reader",
+  "drill": "ThePrint, \"After the crash, before the hospital: India's missing minutes\": a 112 control room took 37 minutes to locate the caller in a SaveLIFE highway drill (one drill, one observation). https://theprint.in/feature/around-town/after-the-crash-before-the-hospital-indias-missing-minutes-of-emergency-care/3081593/",
+  "soni": "Soni KD et al. Do the care process and survival chances differ in patients arriving to a level 1 Indian trauma center, during-hours and after-hours? J Emerg Trauma Shock 2019;12(2):128–134 (AIIMS Delhi, n=4,692: 45.8% arrived by ambulance, 25.6% private car, 15.5% police, 12.7% taxi/auto; 49.1% referred). https://pmc.ncbi.nlm.nih.gov/articles/PMC6557059",
+  "mathew": "Mathew A et al. Prehospital care for road traffic injury victims. J Emerg Trauma Shock 2024;17(3):166–171 (Thrissur, n=920: 10.3% arrived by ambulance, 53.2% by auto-rickshaw, 30.8% by car). https://pmc.ncbi.nlm.nih.gov/articles/PMC11563236",
+  "dharap": "Dharap SB, Kamath S, Kumar V. Does prehospital time affect survival of major trauma patients where there is no prehospital care? J Postgrad Med 2017;63(3):169–175 (Mumbai, n=1,181: 70% transferred; median injury-to-tertiary-care 5.10 h for transferred vs 1.52 h prehospital time for direct admissions). https://pmc.ncbi.nlm.nih.gov/articles/PMC5525481",
+  "statesman": "The Statesman, 19 Feb 2024: Odisha's 108 service reports an average response time of less than 20 minutes, down from 30. https://www.thestatesman.com/india/emergency-medical-ambulance-response-time-in-odisha-one-of-the-lowest-in-country-1503270991.html",
+  "research108": "RESEARCH.md (Odisha Assembly replies, not re-checked): rural 108 target 35 min, 45–60 min in KBK districts.",
+  "grsp": "SaveLIFE Foundation survey via GRSP: 74% of bystanders unlikely to help an injured crash victim. https://www.grsproadsafety.org/survey-in-india-reveals-that-3-out-of-4-bystanders-would-not-help-an-injured-road-crash-victim/",
+  "ecall": "European Commission: 112 eCall \"can speed up emergency response times by 40% in urban areas and 50% in the countryside\" (an estimate, not a measurement). https://transport.ec.europa.eu/transport-themes/smart-mobility/road/its-directive-and-action-plan/interoperable-eu-wide-ecall_en",
+  "repo": "This repository: lib/triage.js (ETA = straight line × 1.35 at 45 km/h; trauma level 1–2 for a critical patient), data/hospitals.json (16 hospitals; trauma levels partly assumed; dated caveats for facilities reported not working), results/results.json (simulated detector latency)."
+ },
+ "base": {
+  "params": {
+   "nightShare": 0.3,
+   "unwitnessedNight": 0.3,
+   "unwitnessedDay": 0.05,
+   "discoverWitnessed": {
+    "median": 2,
+    "p90": 5
+   },
+   "discoverUnwitnessed": {
+    "median": 30,
+    "p90": 120
+   },
+   "locateVoice": {
+    "median": 5,
+    "p90": 25
+   },
+   "privateTransport": 0.5,
+   "privateLoad": [
+    3,
+    10
+   ],
+   "ambulanceResponse": {
+    "median": 18,
+    "p90": 35
+   },
+   "onScene": [
+    5,
+    15
+   ],
+   "firstNotCapable": 0.5,
+   "transferDoor": {
+    "median": 60,
+    "p90": 180
+   },
+   "adoption": 1,
+   "phoneSurvives": 0.8,
+   "phoneDetects": 0.8,
+   "dataCoverage": 0.85,
+   "smsDelay": [
+    0.5,
+    3
+   ],
+   "unitDetects": 0.85,
+   "gsmCoverage": 0.9,
+   "falseAlarmShare": 0.3,
+   "verifyDelay": {
+    "median": 3,
+    "p90": 8
+   },
+   "alertDispatch": {
+    "median": 2,
+    "p90": 5
+   },
+   "primaryDeclines": 0.15,
+   "bystanderUsesPage": 0.2,
+   "reportTime": [
+    1,
+    3
+   ],
+   "followsTraumaAdvice": 0.5
+  },
+  "n": 20000,
+  "seed": 20261215,
+  "latencies": {
+   "phoneMs": 3160,
+   "unitMs": 4500,
+   "from": "results/results.json"
+  },
+  "arms": {
+   "A": {
+    "n": 20000,
+    "median": 78.1,
+    "p90": 207.1,
+    "within60": 0.396
+   },
+   "B": {
+    "n": 20000,
+    "median": 49.9,
+    "p90": 156.6,
+    "within60": 0.6075
+   },
+   "C": {
+    "n": 20000,
+    "median": 45.3,
+    "p90": 119.6,
+    "within60": 0.6977
+   },
+   "D": {
+    "n": 20000,
+    "median": 43.9,
+    "p90": 111.7,
+    "within60": 0.7213
+   }
+  },
+  "mix": {
+   "night": 0.3014,
+   "unwitnessed": 0.1246,
+   "privateTransport": 0.43305,
+   "transferToday": 0.6053
+  },
+  "unwitnessed": {
+   "A": {
+    "n": 2492,
+    "median": 135,
+    "p90": 293.8,
+    "within60": 0.1152
+   },
+   "D": {
+    "n": 2492,
+    "median": 45.5,
+    "p90": 76.7,
+    "within60": 0.7757
+   }
+  },
+  "night": {
+   "A": {
+    "n": 6028,
+    "median": 87.3,
+    "p90": 227.6,
+    "within60": 0.3341
+   },
+   "D": {
+    "n": 6028,
+    "median": 44.9,
+    "p90": 104.3,
+    "within60": 0.7301
+   }
+  }
+ },
+ "sensitivity": {
+  "unwitnessedNight": [
+   {
+    "value": 0,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 72.6,
+      "p90": 196.4,
+      "within60": 0.424
+     },
+     "B": {
+      "n": 20000,
+      "median": 49.4,
+      "p90": 153,
+      "within60": 0.6092
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.3,
+      "p90": 122.5,
+      "within60": 0.6888
+     },
+     "D": {
+      "n": 20000,
+      "median": 43.6,
+      "p90": 114.4,
+      "within60": 0.7148
+     }
+    }
+   },
+   {
+    "value": 0.15,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 75.1,
+      "p90": 202.1,
+      "within60": 0.4093
+     },
+     "B": {
+      "n": 20000,
+      "median": 49.6,
+      "p90": 154.4,
+      "within60": 0.608
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.3,
+      "p90": 120.9,
+      "within60": 0.6933
+     },
+     "D": {
+      "n": 20000,
+      "median": 43.8,
+      "p90": 113,
+      "within60": 0.7177
+     }
+    }
+   },
+   {
+    "value": 0.3,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 49.9,
+      "p90": 156.6,
+      "within60": 0.6075
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.3,
+      "p90": 119.6,
+      "within60": 0.6977
+     },
+     "D": {
+      "n": 20000,
+      "median": 43.9,
+      "p90": 111.7,
+      "within60": 0.7213
+     }
+    }
+   },
+   {
+    "value": 0.45,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 80.8,
+      "p90": 213,
+      "within60": 0.3807
+     },
+     "B": {
+      "n": 20000,
+      "median": 50,
+      "p90": 158.6,
+      "within60": 0.6069
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.3,
+      "p90": 117.9,
+      "within60": 0.7023
+     },
+     "D": {
+      "n": 20000,
+      "median": 43.9,
+      "p90": 110.1,
+      "within60": 0.7248
+     }
+    }
+   },
+   {
+    "value": 0.6,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 83.5,
+      "p90": 219.7,
+      "within60": 0.3668
+     },
+     "B": {
+      "n": 20000,
+      "median": 50.1,
+      "p90": 159.9,
+      "within60": 0.6067
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.3,
+      "p90": 115.7,
+      "within60": 0.7077
+     },
+     "D": {
+      "n": 20000,
+      "median": 44,
+      "p90": 107.7,
+      "within60": 0.729
+     }
+    }
+   }
+  ],
+  "nightShare": [
+   {
+    "value": 0.15,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 75.5,
+      "p90": 203.2,
+      "within60": 0.4079
+     },
+     "B": {
+      "n": 20000,
+      "median": 49.6,
+      "p90": 154.9,
+      "within60": 0.6083
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.3,
+      "p90": 120.9,
+      "within60": 0.6936
+     },
+     "D": {
+      "n": 20000,
+      "median": 43.7,
+      "p90": 113,
+      "within60": 0.7183
+     }
+    }
+   },
+   {
+    "value": 0.3,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 49.9,
+      "p90": 156.6,
+      "within60": 0.6075
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.3,
+      "p90": 119.6,
+      "within60": 0.6977
+     },
+     "D": {
+      "n": 20000,
+      "median": 43.9,
+      "p90": 111.7,
+      "within60": 0.7213
+     }
+    }
+   },
+   {
+    "value": 0.45,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 80,
+      "p90": 212.7,
+      "within60": 0.3842
+     },
+     "B": {
+      "n": 20000,
+      "median": 50.1,
+      "p90": 158.7,
+      "within60": 0.6062
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.4,
+      "p90": 118.2,
+      "within60": 0.7015
+     },
+     "D": {
+      "n": 20000,
+      "median": 44,
+      "p90": 110,
+      "within60": 0.7244
+     }
+    }
+   }
+  ],
+  "adoption": [
+   {
+    "value": 0.05,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 76,
+      "p90": 206,
+      "within60": 0.4062
+     },
+     "C": {
+      "n": 20000,
+      "median": 75,
+      "p90": 205,
+      "within60": 0.4114
+     },
+     "D": {
+      "n": 20000,
+      "median": 64,
+      "p90": 194.7,
+      "within60": 0.4738
+     }
+    }
+   },
+   {
+    "value": 0.2,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 70.4,
+      "p90": 200.7,
+      "within60": 0.4367
+     },
+     "C": {
+      "n": 20000,
+      "median": 67,
+      "p90": 196.5,
+      "within60": 0.4551
+     },
+     "D": {
+      "n": 20000,
+      "median": 58.4,
+      "p90": 185.6,
+      "within60": 0.5118
+     }
+    }
+   },
+   {
+    "value": 0.5,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 59.7,
+      "p90": 185.3,
+      "within60": 0.502
+     },
+     "C": {
+      "n": 20000,
+      "median": 54.7,
+      "p90": 173.7,
+      "within60": 0.5476
+     },
+     "D": {
+      "n": 20000,
+      "median": 50.6,
+      "p90": 164.5,
+      "within60": 0.5916
+     }
+    }
+   },
+   {
+    "value": 1,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 49.9,
+      "p90": 156.6,
+      "within60": 0.6075
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.3,
+      "p90": 119.6,
+      "within60": 0.6977
+     },
+     "D": {
+      "n": 20000,
+      "median": 43.9,
+      "p90": 111.7,
+      "within60": 0.7213
+     }
+    }
+   }
+  ],
+  "falseAlarmShare": [
+   {
+    "value": 0,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 49,
+      "p90": 156.4,
+      "within60": 0.6143
+     },
+     "C": {
+      "n": 20000,
+      "median": 44.4,
+      "p90": 118.9,
+      "within60": 0.7071
+     },
+     "D": {
+      "n": 20000,
+      "median": 43,
+      "p90": 111,
+      "within60": 0.7307
+     }
+    }
+   },
+   {
+    "value": 0.3,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 49.9,
+      "p90": 156.6,
+      "within60": 0.6075
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.3,
+      "p90": 119.6,
+      "within60": 0.6977
+     },
+     "D": {
+      "n": 20000,
+      "median": 43.9,
+      "p90": 111.7,
+      "within60": 0.7213
+     }
+    }
+   },
+   {
+    "value": 0.6,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 50.7,
+      "p90": 156.8,
+      "within60": 0.5991
+     },
+     "C": {
+      "n": 20000,
+      "median": 46.4,
+      "p90": 120.1,
+      "within60": 0.6857
+     },
+     "D": {
+      "n": 20000,
+      "median": 44.9,
+      "p90": 112.2,
+      "within60": 0.7094
+     }
+    }
+   },
+   {
+    "value": 0.8,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 51.2,
+      "p90": 156.9,
+      "within60": 0.5954
+     },
+     "C": {
+      "n": 20000,
+      "median": 47.1,
+      "p90": 120.4,
+      "within60": 0.6802
+     },
+     "D": {
+      "n": 20000,
+      "median": 45.6,
+      "p90": 112.4,
+      "within60": 0.7038
+     }
+    }
+   }
+  ],
+  "ambulanceResponse": [
+   {
+    "value": {
+     "median": 10,
+     "p90": 20
+    },
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 72.5,
+      "p90": 200.4,
+      "within60": 0.4299
+     },
+     "B": {
+      "n": 20000,
+      "median": 40.3,
+      "p90": 148.9,
+      "within60": 0.6766
+     },
+     "C": {
+      "n": 20000,
+      "median": 36.3,
+      "p90": 111.1,
+      "within60": 0.7826
+     },
+     "D": {
+      "n": 20000,
+      "median": 35.4,
+      "p90": 102.3,
+      "within60": 0.8045
+     }
+    }
+   },
+   {
+    "value": {
+     "median": 18,
+     "p90": 35
+    },
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 49.9,
+      "p90": 156.6,
+      "within60": 0.6075
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.3,
+      "p90": 119.6,
+      "within60": 0.6977
+     },
+     "D": {
+      "n": 20000,
+      "median": 43.9,
+      "p90": 111.7,
+      "within60": 0.7213
+     }
+    }
+   },
+   {
+    "value": {
+     "median": 30,
+     "p90": 60
+    },
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 86.8,
+      "p90": 220.9,
+      "within60": 0.3392
+     },
+     "B": {
+      "n": 20000,
+      "median": 61.2,
+      "p90": 167.5,
+      "within60": 0.487
+     },
+     "C": {
+      "n": 20000,
+      "median": 56.3,
+      "p90": 128.4,
+      "within60": 0.5482
+     },
+     "D": {
+      "n": 20000,
+      "median": 54.7,
+      "p90": 121.4,
+      "within60": 0.5708
+     }
+    }
+   }
+  ],
+  "privateTransport": [
+   {
+    "value": 0.1,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 89.7,
+      "p90": 219,
+      "within60": 0.3222
+     },
+     "B": {
+      "n": 20000,
+      "median": 49.3,
+      "p90": 142.9,
+      "within60": 0.648
+     },
+     "C": {
+      "n": 20000,
+      "median": 44.7,
+      "p90": 77.8,
+      "within60": 0.7836
+     },
+     "D": {
+      "n": 20000,
+      "median": 44.3,
+      "p90": 75.1,
+      "within60": 0.7944
+     }
+    }
+   },
+   {
+    "value": 0.5,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 49.9,
+      "p90": 156.6,
+      "within60": 0.6075
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.3,
+      "p90": 119.6,
+      "within60": 0.6977
+     },
+     "D": {
+      "n": 20000,
+      "median": 43.9,
+      "p90": 111.7,
+      "within60": 0.7213
+     }
+    }
+   },
+   {
+    "value": 0.9,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 65.3,
+      "p90": 194.5,
+      "within60": 0.4697
+     },
+     "B": {
+      "n": 20000,
+      "median": 51.1,
+      "p90": 166.9,
+      "within60": 0.5664
+     },
+     "C": {
+      "n": 20000,
+      "median": 47.6,
+      "p90": 150.7,
+      "within60": 0.6067
+     },
+     "D": {
+      "n": 20000,
+      "median": 43.1,
+      "p90": 142.6,
+      "within60": 0.6423
+     }
+    }
+   }
+  ],
+  "firstNotCapable": [
+   {
+    "value": 0,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 43.3,
+      "p90": 148.4,
+      "within60": 0.6505
+     },
+     "B": {
+      "n": 20000,
+      "median": 37.7,
+      "p90": 100.1,
+      "within60": 0.7763
+     },
+     "C": {
+      "n": 20000,
+      "median": 36.4,
+      "p90": 75.3,
+      "within60": 0.8263
+     },
+     "D": {
+      "n": 20000,
+      "median": 36,
+      "p90": 72.3,
+      "within60": 0.836
+     }
+    }
+   },
+   {
+    "value": 0.2,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 53.7,
+      "p90": 175.2,
+      "within60": 0.5471
+     },
+     "B": {
+      "n": 20000,
+      "median": 42.1,
+      "p90": 126,
+      "within60": 0.7077
+     },
+     "C": {
+      "n": 20000,
+      "median": 40,
+      "p90": 92.6,
+      "within60": 0.7736
+     },
+     "D": {
+      "n": 20000,
+      "median": 39.3,
+      "p90": 87,
+      "within60": 0.7882
+     }
+    }
+   },
+   {
+    "value": 0.5,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 49.9,
+      "p90": 156.6,
+      "within60": 0.6075
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.3,
+      "p90": 119.6,
+      "within60": 0.6977
+     },
+     "D": {
+      "n": 20000,
+      "median": 43.9,
+      "p90": 111.7,
+      "within60": 0.7213
+     }
+    }
+   },
+   {
+    "value": 0.7,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 93.6,
+      "p90": 226.2,
+      "within60": 0.29
+     },
+     "B": {
+      "n": 20000,
+      "median": 56,
+      "p90": 169.9,
+      "within60": 0.5401
+     },
+     "C": {
+      "n": 20000,
+      "median": 49.1,
+      "p90": 133,
+      "within60": 0.6451
+     },
+     "D": {
+      "n": 20000,
+      "median": 47.2,
+      "p90": 124.6,
+      "within60": 0.6746
+     }
+    }
+   }
+  ],
+  "phoneSurvives": [
+   {
+    "value": 0.5,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 56.3,
+      "p90": 178.7,
+      "within60": 0.53
+     },
+     "C": {
+      "n": 20000,
+      "median": 46.5,
+      "p90": 128.7,
+      "within60": 0.6747
+     },
+     "D": {
+      "n": 20000,
+      "median": 44.8,
+      "p90": 119.7,
+      "within60": 0.7014
+     }
+    }
+   },
+   {
+    "value": 0.8,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 49.9,
+      "p90": 156.6,
+      "within60": 0.6075
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.3,
+      "p90": 119.6,
+      "within60": 0.6977
+     },
+     "D": {
+      "n": 20000,
+      "median": 43.9,
+      "p90": 111.7,
+      "within60": 0.7213
+     }
+    }
+   },
+   {
+    "value": 0.95,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 47.5,
+      "p90": 142.3,
+      "within60": 0.6471
+     },
+     "C": {
+      "n": 20000,
+      "median": 44.9,
+      "p90": 115.5,
+      "within60": 0.7078
+     },
+     "D": {
+      "n": 20000,
+      "median": 43.5,
+      "p90": 107.3,
+      "within60": 0.7302
+     }
+    }
+   }
+  ],
+  "bystanderUsesPage": [
+   {
+    "value": 0.05,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 49.9,
+      "p90": 156.6,
+      "within60": 0.6075
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.3,
+      "p90": 119.6,
+      "within60": 0.6977
+     },
+     "D": {
+      "n": 20000,
+      "median": 45,
+      "p90": 117.9,
+      "within60": 0.7036
+     }
+    }
+   },
+   {
+    "value": 0.2,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 49.9,
+      "p90": 156.6,
+      "within60": 0.6075
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.3,
+      "p90": 119.6,
+      "within60": 0.6977
+     },
+     "D": {
+      "n": 20000,
+      "median": 43.9,
+      "p90": 111.7,
+      "within60": 0.7213
+     }
+    }
+   },
+   {
+    "value": 0.4,
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 49.9,
+      "p90": 156.6,
+      "within60": 0.6075
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.3,
+      "p90": 119.6,
+      "within60": 0.6977
+     },
+     "D": {
+      "n": 20000,
+      "median": 42.5,
+      "p90": 103,
+      "within60": 0.7436
+     }
+    }
+   }
+  ]
+ },
+ "coverage": {
+  "n": 20000,
+  "seed": 20261215,
+  "defaults": {
+   "noVoice": {
+    "v": 0.1,
+    "range": [
+     0,
+     0.35
+    ],
+    "src": null,
+    "note": "share of crash sites with no voice/SMS signal on any network (a dead zone). Assumption, no source; 0.10 equals the published model's 10% without GSM signal for the unit (`gsmCoverage` 0.9). Not a measured coverage figure"
+   },
+   "noDataWhereVoice": {
+    "v": 0.06,
+    "range": [
+     0,
+     0.6
+    ],
+    "src": null,
+    "note": "share of the other sites that have voice/SMS but no usable mobile data. Assumption, no source; with `noVoice` 0.10 it leaves 15.4% of sites without data, close to the published model's 15% (`dataCoverage` 0.85)"
+   },
+   "smsTapped": {
+    "v": 0.3,
+    "range": [
+     0,
+     1
+    ],
+    "src": null,
+    "note": "with voice/SMS but no data, someone (the rider, or a bystander on the rider's unlocked phone) taps the SMS the app opens. Assumption, no source. A web app cannot send an SMS by itself; it opens an sms: link (public/index.html). The published model treats this SMS as automatic, which is 1"
+   },
+   "unit2g": {
+    "v": 1,
+    "range": [
+     0.5,
+     1
+    ],
+    "src": null,
+    "note": "at a site with voice/SMS, the unit's SIM800L (2G only) also finds a 2G network. Assumption, no source; 1 is optimistic"
+   },
+   "passersPerHour": {
+    "v": 1.4,
+    "range": [
+     0.25,
+     12
+    ],
+    "src": null,
+    "note": "passers-by per hour who notice an unwitnessed crash and stop (exponential wait). Assumption, no source, not a traffic count. 1.4 an hour gives a median wait of 30 min (p90 99 min), chosen to match the published model's `discoverUnwitnessed` median of 30 min"
+   },
+   "reachSignal": {
+    "v": [
+     5,
+     20
+    ],
+    "src": null,
+    "note": "minutes for a witness in a dead zone to get to signal before calling 112/108. Assumption, no source (uniform)"
+   },
+   "unitBackupNoData": {
+    "v": false,
+    "src": null,
+    "note": "PROPOSED, NOT BUILT: when the phone has taken over but has no data and nobody taps its SMS, it hands the SOS back to the unit's SMS module (adds the phone's 20 s countdown)"
+   }
+  },
+  "base": {
+   "params": {
+    "nightShare": 0.3,
+    "unwitnessedNight": 0.3,
+    "unwitnessedDay": 0.05,
+    "discoverWitnessed": {
+     "median": 2,
+     "p90": 5
+    },
+    "discoverUnwitnessed": {
+     "median": 30,
+     "p90": 120
+    },
+    "locateVoice": {
+     "median": 5,
+     "p90": 25
+    },
+    "privateTransport": 0.5,
+    "privateLoad": [
+     3,
+     10
+    ],
+    "ambulanceResponse": {
+     "median": 18,
+     "p90": 35
+    },
+    "onScene": [
+     5,
+     15
+    ],
+    "firstNotCapable": 0.5,
+    "transferDoor": {
+     "median": 60,
+     "p90": 180
+    },
+    "adoption": 1,
+    "phoneSurvives": 0.8,
+    "phoneDetects": 0.8,
+    "dataCoverage": 0.85,
+    "smsDelay": [
+     0.5,
+     3
+    ],
+    "unitDetects": 0.85,
+    "gsmCoverage": 0.9,
+    "falseAlarmShare": 0.3,
+    "verifyDelay": {
+     "median": 3,
+     "p90": 8
+    },
+    "alertDispatch": {
+     "median": 2,
+     "p90": 5
+    },
+    "primaryDeclines": 0.15,
+    "bystanderUsesPage": 0.2,
+    "reportTime": [
+     1,
+     3
+    ],
+    "followsTraumaAdvice": 0.5,
+    "noVoice": 0.1,
+    "noDataWhereVoice": 0.06,
+    "smsTapped": 0.3,
+    "unit2g": 1,
+    "passersPerHour": 1.4,
+    "reachSignal": [
+     5,
+     20
+    ],
+    "unitBackupNoData": false
+   },
+   "n": 20000,
+   "seed": 20261215,
+   "arms": {
+    "A": {
+     "n": 20000,
+     "median": 78.4,
+     "p90": 206.4,
+     "within60": 0.39
+    },
+    "B": {
+     "n": 20000,
+     "median": 52.4,
+     "p90": 165.6,
+     "within60": 0.5734
+    },
+    "C": {
+     "n": 20000,
+     "median": 47.1,
+     "p90": 134.5,
+     "within60": 0.661
+    },
+    "D": {
+     "n": 20000,
+     "median": 45.8,
+     "p90": 129.2,
+     "within60": 0.6802
+    }
+   },
+   "paths": {
+    "phone": {
+     "sent": 0.5496,
+     "median": 0.5,
+     "p90": 0.5
+    },
+    "unit": {
+     "sent": 0.2759,
+     "median": 2.1,
+     "p90": 3.1
+    },
+    "page": {
+     "sent": 0.1527,
+     "median": 4.1,
+     "p90": 7
+    },
+    "call": {
+     "sent": 0.5669,
+     "median": 2.8,
+     "p90": 35
+    }
+   },
+   "bySite": {
+    "full": {
+     "share": 0.8438,
+     "arms": {
+      "A": {
+       "n": 16876,
+       "median": 78.1,
+       "p90": 205.1,
+       "within60": 0.3949
+      },
+      "B": {
+       "n": 16876,
+       "median": 49.6,
+       "p90": 155.5,
+       "within60": 0.6077
+      },
+      "C": {
+       "n": 16876,
+       "median": 45,
+       "p90": 116,
+       "within60": 0.7051
+      },
+      "D": {
+       "n": 16876,
+       "median": 43.5,
+       "p90": 107.7,
+       "within60": 0.7279
+      }
+     }
+    },
+    "voice": {
+     "share": 0.0547,
+     "arms": {
+      "A": {
+       "n": 1094,
+       "median": 75.8,
+       "p90": 205,
+       "within60": 0.4086
+      },
+      "B": {
+       "n": 1094,
+       "median": 62.5,
+       "p90": 184,
+       "within60": 0.4781
+      },
+      "C": {
+       "n": 1094,
+       "median": 51.7,
+       "p90": 158.7,
+       "within60": 0.5768
+      },
+      "D": {
+       "n": 1094,
+       "median": 51.7,
+       "p90": 158.7,
+       "within60": 0.5768
+      }
+     }
+    },
+    "dead": {
+     "share": 0.1015,
+     "arms": {
+      "A": {
+       "n": 2030,
+       "median": 84.8,
+       "p90": 218.7,
+       "within60": 0.3394
+      },
+      "B": {
+       "n": 2030,
+       "median": 84.8,
+       "p90": 218.7,
+       "within60": 0.3394
+      },
+      "C": {
+       "n": 2030,
+       "median": 84.8,
+       "p90": 218.7,
+       "within60": 0.3394
+      },
+      "D": {
+       "n": 2030,
+       "median": 84.8,
+       "p90": 218.7,
+       "within60": 0.3394
+      }
+     }
+    }
+   },
+   "deadUnwitnessed": {
+    "A": {
+     "n": 267,
+     "median": 137.8,
+     "p90": 296.2,
+     "within60": 0.0487
+    },
+    "D": {
+     "n": 267,
+     "median": 137.8,
+     "p90": 296.2,
+     "within60": 0.0487
+    }
+   }
+  },
+  "bridge": [
+   {
+    "label": "Published model (independent signal per device, phone SMS automatic, log-normal discovery)",
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.1,
+      "p90": 207.1,
+      "within60": 0.396
+     },
+     "B": {
+      "n": 20000,
+      "median": 49.9,
+      "p90": 156.6,
+      "within60": 0.6075
+     },
+     "C": {
+      "n": 20000,
+      "median": 45.3,
+      "p90": 119.6,
+      "within60": 0.6977
+     },
+     "D": {
+      "n": 20000,
+      "median": 43.9,
+      "p90": 111.7,
+      "within60": 0.7213
+     }
+    }
+   },
+   {
+    "label": "Coverage shared by the site (phone, unit, witness, web page); phone SMS still automatic",
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.7,
+      "p90": 208.3,
+      "within60": 0.3896
+     },
+     "B": {
+      "n": 20000,
+      "median": 51.8,
+      "p90": 164.4,
+      "within60": 0.5814
+     },
+     "C": {
+      "n": 20000,
+      "median": 46.8,
+      "p90": 131.6,
+      "within60": 0.669
+     },
+     "D": {
+      "n": 20000,
+      "median": 45.4,
+      "p90": 126.7,
+      "within60": 0.6883
+     }
+    }
+   },
+   {
+    "label": "+ the phone's no-data SMS needs a tap",
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.7,
+      "p90": 208.3,
+      "within60": 0.3896
+     },
+     "B": {
+      "n": 20000,
+      "median": 52.4,
+      "p90": 166.4,
+      "within60": 0.5732
+     },
+     "C": {
+      "n": 20000,
+      "median": 47.2,
+      "p90": 135.1,
+      "within60": 0.6607
+     },
+     "D": {
+      "n": 20000,
+      "median": 45.8,
+      "p90": 129.8,
+      "within60": 0.68
+     }
+    }
+   },
+   {
+    "label": "+ unwitnessed crashes wait for passing traffic (= no-signal defaults)",
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.4,
+      "p90": 206.4,
+      "within60": 0.39
+     },
+     "B": {
+      "n": 20000,
+      "median": 52.4,
+      "p90": 165.6,
+      "within60": 0.5734
+     },
+     "C": {
+      "n": 20000,
+      "median": 47.1,
+      "p90": 134.5,
+      "within60": 0.661
+     },
+     "D": {
+      "n": 20000,
+      "median": 45.8,
+      "p90": 129.2,
+      "within60": 0.6802
+     }
+    }
+   },
+   {
+    "label": "+ proposed, not built: phone hands the SOS back to the unit when it cannot send",
+    "arms": {
+     "A": {
+      "n": 20000,
+      "median": 78.4,
+      "p90": 206.4,
+      "within60": 0.39
+     },
+     "B": {
+      "n": 20000,
+      "median": 52.4,
+      "p90": 165.6,
+      "within60": 0.5734
+     },
+     "C": {
+      "n": 20000,
+      "median": 46.8,
+      "p90": 131.7,
+      "within60": 0.6676
+     },
+     "D": {
+      "n": 20000,
+      "median": 45.4,
+      "p90": 126.8,
+      "within60": 0.6869
+     }
+    }
+   }
+  ],
+  "sensitivity": {
+   "noDataWhereVoice": [
+    {
+     "value": 0,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 78.4,
+       "p90": 206.4,
+       "within60": 0.39
+      },
+      "B": {
+       "n": 20000,
+       "median": 51.6,
+       "p90": 163.2,
+       "within60": 0.582
+      },
+      "C": {
+       "n": 20000,
+       "median": 46.8,
+       "p90": 131.2,
+       "within60": 0.6696
+      },
+      "D": {
+       "n": 20000,
+       "median": 45.2,
+       "p90": 126,
+       "within60": 0.6899
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.5737,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.2759,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1624,
+       "median": 4.1,
+       "p90": 7.1
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.8,
+       "p90": 35
+      }
+     }
+    },
+    {
+     "value": 0.06,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 78.4,
+       "p90": 206.4,
+       "within60": 0.39
+      },
+      "B": {
+       "n": 20000,
+       "median": 52.4,
+       "p90": 165.6,
+       "within60": 0.5734
+      },
+      "C": {
+       "n": 20000,
+       "median": 47.1,
+       "p90": 134.5,
+       "within60": 0.661
+      },
+      "D": {
+       "n": 20000,
+       "median": 45.8,
+       "p90": 129.2,
+       "within60": 0.6802
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.5496,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.2759,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1527,
+       "median": 4.1,
+       "p90": 7
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.8,
+       "p90": 35
+      }
+     }
+    },
+    {
+     "value": 0.2,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 78.4,
+       "p90": 206.4,
+       "within60": 0.39
+      },
+      "B": {
+       "n": 20000,
+       "median": 54,
+       "p90": 169.4,
+       "within60": 0.5555
+      },
+      "C": {
+       "n": 20000,
+       "median": 48.1,
+       "p90": 140.8,
+       "within60": 0.6431
+      },
+      "D": {
+       "n": 20000,
+       "median": 46.9,
+       "p90": 136.7,
+       "within60": 0.6596
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.4929,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.2759,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1301,
+       "median": 4.1,
+       "p90": 7.1
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.8,
+       "p90": 35
+      }
+     }
+    },
+    {
+     "value": 0.4,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 78.4,
+       "p90": 206.4,
+       "within60": 0.39
+      },
+      "B": {
+       "n": 20000,
+       "median": 56.6,
+       "p90": 176.3,
+       "within60": 0.5287
+      },
+      "C": {
+       "n": 20000,
+       "median": 49.6,
+       "p90": 150.4,
+       "within60": 0.6163
+      },
+      "D": {
+       "n": 20000,
+       "median": 48.6,
+       "p90": 147.6,
+       "within60": 0.629
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.4138,
+       "median": 0.5,
+       "p90": 2
+      },
+      "unit": {
+       "sent": 0.2759,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.0983,
+       "median": 4.1,
+       "p90": 7.1
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.8,
+       "p90": 35
+      }
+     }
+    },
+    {
+     "value": 0.6,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 78.4,
+       "p90": 206.4,
+       "within60": 0.39
+      },
+      "B": {
+       "n": 20000,
+       "median": 60,
+       "p90": 183,
+       "within60": 0.5005
+      },
+      "C": {
+       "n": 20000,
+       "median": 51.6,
+       "p90": 158.1,
+       "within60": 0.5881
+      },
+      "D": {
+       "n": 20000,
+       "median": 50.8,
+       "p90": 156.7,
+       "within60": 0.5965
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.3342,
+       "median": 0.5,
+       "p90": 2.6
+      },
+      "unit": {
+       "sent": 0.2759,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.0647,
+       "median": 4,
+       "p90": 7.1
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.8,
+       "p90": 35
+      }
+     }
+    }
+   ],
+   "noVoice": [
+    {
+     "value": 0,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 77.9,
+       "p90": 205.5,
+       "within60": 0.3963
+      },
+      "B": {
+       "n": 20000,
+       "median": 50.2,
+       "p90": 158.2,
+       "within60": 0.5999
+      },
+      "C": {
+       "n": 20000,
+       "median": 45.2,
+       "p90": 119.5,
+       "within60": 0.6984
+      },
+      "D": {
+       "n": 20000,
+       "median": 43.9,
+       "p90": 112.3,
+       "within60": 0.7195
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.6118,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.308,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1695,
+       "median": 4.1,
+       "p90": 7.1
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.5,
+       "p90": 33.5
+      }
+     }
+    },
+    {
+     "value": 0.05,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 78.2,
+       "p90": 205.8,
+       "within60": 0.3935
+      },
+      "B": {
+       "n": 20000,
+       "median": 51.3,
+       "p90": 161.5,
+       "within60": 0.5875
+      },
+      "C": {
+       "n": 20000,
+       "median": 46.2,
+       "p90": 127.5,
+       "within60": 0.6811
+      },
+      "D": {
+       "n": 20000,
+       "median": 44.8,
+       "p90": 121.1,
+       "within60": 0.7012
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.5809,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.2927,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1613,
+       "median": 4.1,
+       "p90": 7
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.6,
+       "p90": 34.4
+      }
+     }
+    },
+    {
+     "value": 0.1,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 78.4,
+       "p90": 206.4,
+       "within60": 0.39
+      },
+      "B": {
+       "n": 20000,
+       "median": 52.4,
+       "p90": 165.6,
+       "within60": 0.5734
+      },
+      "C": {
+       "n": 20000,
+       "median": 47.1,
+       "p90": 134.5,
+       "within60": 0.661
+      },
+      "D": {
+       "n": 20000,
+       "median": 45.8,
+       "p90": 129.2,
+       "within60": 0.6802
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.5496,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.2759,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1527,
+       "median": 4.1,
+       "p90": 7
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.8,
+       "p90": 35
+      }
+     }
+    },
+    {
+     "value": 0.2,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 79.1,
+       "p90": 207.3,
+       "within60": 0.3845
+      },
+      "B": {
+       "n": 20000,
+       "median": 54.8,
+       "p90": 172.3,
+       "within60": 0.5474
+      },
+      "C": {
+       "n": 20000,
+       "median": 49.1,
+       "p90": 149.1,
+       "within60": 0.6253
+      },
+      "D": {
+       "n": 20000,
+       "median": 47.9,
+       "p90": 144.8,
+       "within60": 0.6424
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.4859,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.2456,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1355,
+       "median": 4.1,
+       "p90": 7.1
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 3.4,
+       "p90": 36.2
+      }
+     }
+    },
+    {
+     "value": 0.35,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 80.2,
+       "p90": 209.1,
+       "within60": 0.3759
+      },
+      "B": {
+       "n": 20000,
+       "median": 58.8,
+       "p90": 181.7,
+       "within60": 0.5102
+      },
+      "C": {
+       "n": 20000,
+       "median": 52.9,
+       "p90": 165.2,
+       "within60": 0.5735
+      },
+      "D": {
+       "n": 20000,
+       "median": 51.6,
+       "p90": 162.9,
+       "within60": 0.5877
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.395,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.1991,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1099,
+       "median": 4.1,
+       "p90": 7.1
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 6,
+       "p90": 37.9
+      }
+     }
+    }
+   ],
+   "passersPerHour": [
+    {
+     "value": 0.25,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 82.3,
+       "p90": 272.9,
+       "within60": 0.3801
+      },
+      "B": {
+       "n": 20000,
+       "median": 52.6,
+       "p90": 187.3,
+       "within60": 0.5694
+      },
+      "C": {
+       "n": 20000,
+       "median": 47.2,
+       "p90": 140.9,
+       "within60": 0.6599
+      },
+      "D": {
+       "n": 20000,
+       "median": 45.9,
+       "p90": 135.5,
+       "within60": 0.6792
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.5496,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.2759,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1527,
+       "median": 4.1,
+       "p90": 7
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.9,
+       "p90": 190.1
+      }
+     }
+    },
+    {
+     "value": 0.5,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 80.8,
+       "p90": 235.8,
+       "within60": 0.383
+      },
+      "B": {
+       "n": 20000,
+       "median": 52.5,
+       "p90": 176.8,
+       "within60": 0.5707
+      },
+      "C": {
+       "n": 20000,
+       "median": 47.2,
+       "p90": 138.2,
+       "within60": 0.6603
+      },
+      "D": {
+       "n": 20000,
+       "median": 45.8,
+       "p90": 132.9,
+       "within60": 0.6796
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.5496,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.2759,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1527,
+       "median": 4.1,
+       "p90": 7
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.9,
+       "p90": 95.4
+      }
+     }
+    },
+    {
+     "value": 1.4,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 78.4,
+       "p90": 206.4,
+       "within60": 0.39
+      },
+      "B": {
+       "n": 20000,
+       "median": 52.4,
+       "p90": 165.6,
+       "within60": 0.5734
+      },
+      "C": {
+       "n": 20000,
+       "median": 47.1,
+       "p90": 134.5,
+       "within60": 0.661
+      },
+      "D": {
+       "n": 20000,
+       "median": 45.8,
+       "p90": 129.2,
+       "within60": 0.6802
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.5496,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.2759,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1527,
+       "median": 4.1,
+       "p90": 7
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.8,
+       "p90": 35
+      }
+     }
+    },
+    {
+     "value": 4,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 75.5,
+       "p90": 196.6,
+       "within60": 0.403
+      },
+      "B": {
+       "n": 20000,
+       "median": 52,
+       "p90": 160.3,
+       "within60": 0.579
+      },
+      "C": {
+       "n": 20000,
+       "median": 47.1,
+       "p90": 131.8,
+       "within60": 0.6631
+      },
+      "D": {
+       "n": 20000,
+       "median": 45.7,
+       "p90": 127.2,
+       "within60": 0.6824
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.5496,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.2759,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1527,
+       "median": 4.1,
+       "p90": 7
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.7,
+       "p90": 18
+      }
+     }
+    },
+    {
+     "value": 12,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 74,
+       "p90": 194.3,
+       "within60": 0.4124
+      },
+      "B": {
+       "n": 20000,
+       "median": 51.7,
+       "p90": 158.7,
+       "within60": 0.5835
+      },
+      "C": {
+       "n": 20000,
+       "median": 47,
+       "p90": 131.2,
+       "within60": 0.6652
+      },
+      "D": {
+       "n": 20000,
+       "median": 45.6,
+       "p90": 126.4,
+       "within60": 0.6845
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.5496,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.2759,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1527,
+       "median": 4.1,
+       "p90": 7
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.4,
+       "p90": 11.4
+      }
+     }
+    }
+   ],
+   "smsTapped": [
+    {
+     "value": 0,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 78.4,
+       "p90": 206.4,
+       "within60": 0.39
+      },
+      "B": {
+       "n": 20000,
+       "median": 52.6,
+       "p90": 166.9,
+       "within60": 0.5696
+      },
+      "C": {
+       "n": 20000,
+       "median": 47.3,
+       "p90": 136.2,
+       "within60": 0.6572
+      },
+      "D": {
+       "n": 20000,
+       "median": 46,
+       "p90": 131,
+       "within60": 0.6764
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.5378,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.2759,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1527,
+       "median": 4.1,
+       "p90": 7
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.8,
+       "p90": 35
+      }
+     }
+    },
+    {
+     "value": 0.3,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 78.4,
+       "p90": 206.4,
+       "within60": 0.39
+      },
+      "B": {
+       "n": 20000,
+       "median": 52.4,
+       "p90": 165.6,
+       "within60": 0.5734
+      },
+      "C": {
+       "n": 20000,
+       "median": 47.1,
+       "p90": 134.5,
+       "within60": 0.661
+      },
+      "D": {
+       "n": 20000,
+       "median": 45.8,
+       "p90": 129.2,
+       "within60": 0.6802
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.5496,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.2759,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1527,
+       "median": 4.1,
+       "p90": 7
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.8,
+       "p90": 35
+      }
+     }
+    },
+    {
+     "value": 1,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 78.4,
+       "p90": 206.4,
+       "within60": 0.39
+      },
+      "B": {
+       "n": 20000,
+       "median": 51.7,
+       "p90": 163.2,
+       "within60": 0.5815
+      },
+      "C": {
+       "n": 20000,
+       "median": 46.8,
+       "p90": 131.2,
+       "within60": 0.6691
+      },
+      "D": {
+       "n": 20000,
+       "median": 45.4,
+       "p90": 126.3,
+       "within60": 0.6884
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.5737,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.2759,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1527,
+       "median": 4.1,
+       "p90": 7
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.8,
+       "p90": 35
+      }
+     }
+    }
+   ],
+   "unit2g": [
+    {
+     "value": 0.5,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 78.4,
+       "p90": 206.4,
+       "within60": 0.39
+      },
+      "B": {
+       "n": 20000,
+       "median": 52.4,
+       "p90": 165.6,
+       "within60": 0.5734
+      },
+      "C": {
+       "n": 20000,
+       "median": 49.3,
+       "p90": 152.5,
+       "within60": 0.6171
+      },
+      "D": {
+       "n": 20000,
+       "median": 47.5,
+       "p90": 145.5,
+       "within60": 0.642
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.5496,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.1364,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1527,
+       "median": 4.1,
+       "p90": 7
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.8,
+       "p90": 35
+      }
+     }
+    },
+    {
+     "value": 0.8,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 78.4,
+       "p90": 206.4,
+       "within60": 0.39
+      },
+      "B": {
+       "n": 20000,
+       "median": 52.4,
+       "p90": 165.6,
+       "within60": 0.5734
+      },
+      "C": {
+       "n": 20000,
+       "median": 47.9,
+       "p90": 141.4,
+       "within60": 0.6434
+      },
+      "D": {
+       "n": 20000,
+       "median": 46.4,
+       "p90": 135.9,
+       "within60": 0.6647
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.5496,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.223,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1527,
+       "median": 4.1,
+       "p90": 7
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.8,
+       "p90": 35
+      }
+     }
+    },
+    {
+     "value": 1,
+     "arms": {
+      "A": {
+       "n": 20000,
+       "median": 78.4,
+       "p90": 206.4,
+       "within60": 0.39
+      },
+      "B": {
+       "n": 20000,
+       "median": 52.4,
+       "p90": 165.6,
+       "within60": 0.5734
+      },
+      "C": {
+       "n": 20000,
+       "median": 47.1,
+       "p90": 134.5,
+       "within60": 0.661
+      },
+      "D": {
+       "n": 20000,
+       "median": 45.8,
+       "p90": 129.2,
+       "within60": 0.6802
+      }
+     },
+     "paths": {
+      "phone": {
+       "sent": 0.5496,
+       "median": 0.5,
+       "p90": 0.5
+      },
+      "unit": {
+       "sent": 0.2759,
+       "median": 2.1,
+       "p90": 3.1
+      },
+      "page": {
+       "sent": 0.1527,
+       "median": 4.1,
+       "p90": 7
+      },
+      "call": {
+       "sent": 0.5669,
+       "median": 2.8,
+       "p90": 35
+      }
+     }
+    }
+   ]
+  }
+ }
+}

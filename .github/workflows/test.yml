@@ -1,0 +1,52 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy: { matrix: { node: [18, 22] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ matrix.node }}" }
+      - run: npm test
+
+  live-demo:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright@1
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/build-static.js
+      - run: node tools/test-pages.js
+      - name: Screenshots of each screen
+        if: always()
+        run: SCREENS_LOG=1 node tools/screenshots.js screens
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screens, path: screens/, if-no-files-found: warn }
+      # The same screenshots (and the deck as PDF) on the "screens" branch, readable without an artifact download.
+      - name: Publish screenshots to the screens branch
+        if: github.event_name == 'push'
+        run: |
+          node tools/make-deck-pdf.js && cp pitch/Fall-Guard-deck.pdf screens/ || true
+          cd screens && git init -q -b screens && git config user.name mahak867 && git config user.email mahak867@users.noreply.github.com
+          git add -A && git commit -qm "Screenshots for ${GITHUB_REF_NAME} ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" screens:screens-${GITHUB_REF_NAME}
+
+  firmware:
+    runs-on: ubuntu-latest
+    strategy: { matrix: { core: ["3.3.10", "4.0.0"] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install ESP32 core ${{ matrix.core }}
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@${{ matrix.core }}
+      - name: Compile crash unit (plain, SIM800L, Wi-Fi, no Bluetooth carry-out, V2V, Wokwi simulator)
+        run: hardware/compile-all.sh

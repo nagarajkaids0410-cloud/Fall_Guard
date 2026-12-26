@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fall Guard · Judge demo</title><link rel="stylesheet" href="app.css">
+<style>
+  /* Judge demo: the rider app and the hospital desk side by side, with a numbered guide. The two pages run in
+     iframes exactly as they do on their own; on the live demo they share one in-browser backend (BroadcastChannel). */
+  main.wide{max-width:none;padding:16px 16px 40px}
+  .sim-note{border:1.5px solid var(--ink);background:var(--yellow);padding:10px 14px;font-weight:700;margin:0 0 14px}
+  .stage{display:grid;grid-template-columns:300px minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+  .guide{position:sticky;top:70px;margin:0;max-height:calc(100vh - 86px);overflow:auto}
+  .guide ol{list-style:none;padding:0;margin:0;counter-reset:s}
+  .guide li{counter-increment:s;position:relative;padding:0 0 12px 40px;margin:0 0 12px;border-bottom:1px solid var(--hair);font-size:14px}
+  .guide li:last-child{border-bottom:0;margin-bottom:0}
+  .guide li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:var(--ink);color:var(--yellow);font:700 14px var(--mono)}
+  .guide li b.t{display:block;font:700 15px/1.3 var(--sans);margin-bottom:3px}
+  .guide li .btn,.guide li button{padding:8px 10px;font-size:11px;margin:6px 6px 0 0;box-shadow:2px 2px 0 var(--signal)}
+  .guide .where{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--signal-ink)}
+  .pane{margin:0;padding:0;overflow:hidden}
+  .pane .h{margin:0!important;justify-content:space-between}
+  .pane .h a{font:600 10.5px var(--mono);letter-spacing:.08em;color:var(--signal-ink)}
+  .pane iframe{display:block;width:100%;height:calc(100vh - 150px);min-height:560px;border:0;background:var(--paper)}
+  .checks{margin:14px 0 0;padding:12px 0 0;border-top:1.5px solid var(--ink)}
+  .checks h3{font:700 15px/1.3 var(--sans);margin:0 0 4px}
+  .checks button{padding:8px 10px;font-size:11px;margin:6px 6px 0 0;box-shadow:2px 2px 0 var(--signal)}
+  .checks .live{font-size:13px;margin:8px 0 0;min-height:1.2em}
+  .demo-tag{display:inline-block;font:700 10px var(--mono);letter-spacing:.1em;background:var(--yellow);border:1px solid var(--ink);padding:1px 5px;margin-left:4px;vertical-align:1px}
+  .record{margin:14px 0 0}
+  .record dl{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:6px 16px;margin:10px 0}
+  .record dt{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);padding-top:2px}
+  .record dd{margin:0;font-size:14px;overflow-wrap:anywhere}
+  .record dd.none{color:var(--ink-3)}
+  .record ol.tl{margin:4px 0 0;padding-left:20px;font-size:13px}
+  .record pre{max-height:320px;overflow:auto;font:12px/1.4 var(--mono);background:var(--paper);border:1px solid var(--hair);padding:10px;white-space:pre-wrap}
+  @media (max-width:1100px){
+    .stage{grid-template-columns:1fr}
+    .guide{position:static;max-height:none}
+    .pane iframe{height:80vh;min-height:520px}
+  }
+</style>
+<script src="lib/wearable.js"></script></head>
+<body>
+<header><a class="brand" href="./"><span class="mark"></span>Fall <em>Guard</em></a><span class="ctx">Judge demo · 3 minutes</span><nav><a href="./">Ride</a><a href="hospital.html">Hospital desk</a><a href="track.html" id="navTrack" hidden>Family tracking</a><a href="help.html?id=demo#rr1&amp;b=O%2B&amp;l=en">First aid</a><a href="demo.html" class="on">Judge demo</a><a href="results.html" target="_blank">How well it works</a></nav></header>
+<main class="wide">
+  <p class="sim-note" role="note">SIMULATED demo — no real SMS or hospital is contacted. The crash is a replayed sensor trace and the hospital desk below is a demo desk running in this browser.</p>
+  <div class="stage">
+    <aside class="card guide" aria-labelledby="guideH">
+      <h2 data-n="▶" id="guideH">What to click</h2>
+      <ol id="guide">
+        <li id="g1"><span class="where">Rider app · left</span><b class="t">Simulate a crash</b>
+          Scroll the rider app to card <b>02 Demo controls</b> and press the red <b>Simulate crash</b> button. It replays a crash trace through the same detector a real ride uses; after a moment the orange <b>Crash detected</b> countdown fills the rider screen.</li>
+        <li id="g2"><span class="where">Rider app · left</span><b class="t">Let the countdown run, or press Send now</b>
+          The rider has 20 seconds to press <b>I'm OK — cancel</b>. Let it reach zero or press <b>Send now</b>. Card <b>04 Help is on the way</b> then shows the chosen trauma hospital, the ETA and <b>Hospitals contacted</b> (the best-placed hospital and two backups).</li>
+        <li id="g3"><span class="where">Hospital desk · right</span><b class="t">Watch it arrive, then Accept</b>
+          The alert appears under <b>02 Incoming</b> with a suggested trauma-team response; press <b>ATMIST ▾</b> for the handover. Press <b>Accept</b> in its row. Or pick the hospital in the menu at the top right and press <b>Accept patient</b> under <b>01 Requests</b>. Click the yellow banner first if you want to hear the alarm.</li>
+        <li id="g4"><span class="where">Family page</span><b class="t">Open the family tracking page</b>
+          In card 04 of the rider app, <b>Live tracking link</b> opens the page the family gets (no app, no login) in a new tab. Or load it in the left frame here:
+          <br><button type="button" class="ghost" id="openTrack" disabled>Open tracking page</button><span class="mute" id="trackNote">Send an SOS first (steps 1–2).</span></li>
+        <li id="g5"><span class="where">Anyone at the scene</span><b class="t">Bystander report and first aid</b>
+          <b>Report crash</b> is the no-login page a passer-by uses to alert the hospital (it asks for location permission). The helmet-QR page walks a bystander through first aid with Yes / No questions.
+          <br><button type="button" class="ghost" data-left="report.html">Report crash page</button><button type="button" class="ghost" data-left="help.html?id=demo#rr1&amp;b=O%2B&amp;l=en">First aid page</button></li>
+      </ol>
+      <div class="checks" aria-labelledby="checksH">
+        <h3 id="checksH">Three more checks</h3>
+        <p class="mute" style="margin:0;font-size:13px">What if the phone breaks in the crash? What exactly does the hospital get? And who nearby can help before the ambulance?</p>
+        <button type="button" class="red" id="dieBtn" aria-describedby="dieNote">Phone dies after impact</button><button type="button" class="ghost" id="recBtn" aria-expanded="false" aria-controls="crashRecord">Show crash record</button>
+        <p class="mute" id="dieNote" style="margin:6px 0 0;font-size:12.5px">Replays the crash; the phone sends its impact record, then goes dark: no heartbeat, no countdown, no SOS. The server raises the alert itself when the heartbeats stop: after 30 s in the real system, <span class="demo-tag">demo: 5 s instead of 30 s</span> on the live demo, so you need not wait (a Node server keeps the real 30 s).</p>
+        <p class="live" id="dieLive" role="status" aria-live="polite"></p>
+        <p style="margin:10px 0 0;font-size:13px"><b>Nearby helpers</b> <span class="demo-tag">SIMULATED</span></p>
+        <button type="button" class="ghost" id="helpAdd" aria-describedby="helpNote">Add simulated helpers</button><button type="button" class="ghost" id="helpGo" disabled>Simulated helper: I'm going</button><button type="button" class="ghost" id="helpView" disabled>Helper's screen</button>
+        <p class="mute" id="helpNote" style="margin:6px 0 0;font-size:12.5px">Opts in 4 SIMULATED helpers (not real people) about 0.4, 1.1, 1.7 and 3.5 km from the rider's demo location; then run steps 1–2. Helpers within 2 km get a notice with the distance only; the desk sees only how many were notified and how many are going.</p>
+        <p class="live" id="helpLive" role="status" aria-live="polite"></p>
+      </div>
+      <div class="row" style="margin-top:12px;gap:6px">
+        <button type="button" class="ghost" data-left="index.html" style="padding:8px 10px;font-size:11px;box-shadow:none">Back to rider app</button>
+        <button type="button" class="ghost" id="resetDemo" hidden style="padding:8px 10px;font-size:11px;box-shadow:none">Reset demo data</button>
+      </div>
+      <p class="mute" style="margin:10px 0 0;font-size:12.5px">Prefer full screens? Open the <a href="index.html" target="_blank">rider app</a> and the <a href="hospital.html" target="_blank">hospital desk</a> in two tabs of the same browser: they stay linked.</p>
+    </aside>
+    <section class="card pane" aria-label="Rider app">
+      <div class="h"><span>Rider app</span><a id="leftOpen" href="index.html" target="_blank">open in a new tab ↗</a></div>
+      <iframe id="riderFrame" name="riderFrame" src="index.html" title="Fall Guard rider app" allow="geolocation; bluetooth; screen-wake-lock"></iframe>
+    </section>
+    <section class="card pane" aria-label="Hospital desk">
+      <div class="h"><span>Hospital desk</span><a href="hospital.html" target="_blank">open in a new tab ↗</a></div>
+      <iframe id="hospFrame" name="hospFrame" src="hospital.html" title="Fall Guard hospital desk" allow="autoplay"></iframe>
+    </section>
+  </div>
+  <section class="card record" id="crashRecord" hidden aria-labelledby="recH">
+    <h2 data-n="▣" id="recH">Crash record: what the hospital desk receives</h2>
+    <p class="mute" style="margin:0">Read just now from the hospital desk's own alert feed (<code>GET api/incidents</code>), the same data the desk on the right is drawn from. Nothing here is typed in by this page. SIMULATED demo data.</p>
+    <div class="row" style="margin-top:10px;gap:8px;align-items:end">
+      <div><label for="recPick">Alert</label><select id="recPick"></select></div>
+      <button type="button" class="ghost" id="recRefresh" style="padding:8px 10px;font-size:11px;box-shadow:none">Refresh</button>
+    </div>
+    <div id="recBody" aria-live="polite"><p class="mute">No alert yet. Run steps 1–2, or press <b>Phone dies after impact</b>.</p></div>
+  </section>
+</main>
+<script>
+(function () {
+  const $ = id => document.getElementById(id), rider = $("riderFrame");
+  const left = src => { rider.src = src; $("leftOpen").href = src; };
+  document.querySelectorAll("[data-left]").forEach(b => b.onclick = () => left(b.dataset.left));
+  // Step 4: the rider app keeps its last SOS (tracking token) in localStorage.rrActiveSos; the frames share this origin.
+  function trackHref() {
+    try { const s = JSON.parse(localStorage.rrActiveSos || "null"); return s && s.token && Date.now() - s.t < 6 * 3600e3 ? "track.html?t=" + encodeURIComponent(s.token) : null; } catch { return null; }
+  }
+  function syncTrack() {
+    const href = trackHref();
+    $("openTrack").disabled = !href; $("trackNote").hidden = !!href;
+    $("navTrack").hidden = !href; if (href) $("navTrack").href = href;
+  }
+  $("openTrack").onclick = () => { const href = trackHref(); if (href) left(href); };
+  window.addEventListener("storage", e => { if (!e.key || e.key === "rrActiveSos") syncTrack(); });
+  setInterval(syncTrack, 2000); syncTrack();
+  // Live demo (GitHub Pages) only: the in-browser backend (static-backend.js) runs inside the frames. Its own banner
+  // is hidden in frames, so offer its reset here. On the Node server the data lives on the server and this stays hidden.
+  rider.addEventListener("load", () => { try { if (rider.contentWindow.RRDemo) $("resetDemo").hidden = false; } catch {} });
+  // ---- "Phone dies after impact" and "Show crash record" ----
+  // Both read the hospital desk frame's own API: on the live demo its fetch is answered by the in-browser backend
+  // (static-backend.js), on the Node server by the server. This page adds no data of its own.
+  const DEMO_SILENT_SEC = 5;   // demo only; the real silence window (lib/core.js PROVISIONAL_RULES.silentMs) stays 30 s
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const fmt = t => (Number.isFinite(t) ? new Date(t).toLocaleTimeString() : "?");
+  const api = path => { let w = null; try { w = $("hospFrame").contentWindow; } catch {} return (w && w.fetch ? w.fetch.bind(w) : fetch)(path); };
+  const alerts = () => api("api/incidents").then(r => (r.ok ? r.json() : null)).then(j => (j && Array.isArray(j.incidents) ? j.incidents : [])).catch(() => []);
+  const say = t => { $("dieLive").textContent = t; };
+  let silentFor = null, watch = null, picked = null;
+  const riderReady = () => new Promise(res => {
+    let w = null; try { w = rider.contentWindow; } catch {}
+    if (w && w.rrDemo && w.document.readyState === "complete") return res(w);
+    left("index.html"); rider.addEventListener("load", () => setTimeout(() => res(rider.contentWindow), 300), { once: true });
+  });
+  $("dieBtn").onclick = async () => {
+    const btn = $("dieBtn"); btn.disabled = true; clearInterval(watch);
+    say("Replaying the crash trace in the rider app (left)…");
+    const w = await riderReady();
+    let rec;
+    try { rec = await w.rrDemo.phoneDiesAfterImpact({ silentSec: DEMO_SILENT_SEC }); }
+    catch (e) { say("Could not start: " + e.message + "."); btn.disabled = false; return; }
+    if (!rec) { say("The impact record could not be sent (is force offline ticked in the rider app?), so no server alert can follow. Press Revive phone in the rider app to try again."); btn.disabled = false; return; }
+    const window_ = rec.demoTiming ? `${rec.silentAfterSec} s (demo: ${rec.silentAfterSec} s instead of ${rec.realSilentAfterSec} s)` : `${rec.silentAfterSec} s (the real setting: this server does not use demo timing)`;
+    say(`Impact record ${rec.id} sent at ${fmt(rec.at)}, then the phone died. Waiting for the server to notice the silence: it raises the alert after ${window_} with no heartbeat…`);
+    const until = Date.now() + (rec.silentAfterSec + 30) * 1000;
+    watch = setInterval(async () => {
+      const inc = (await alerts()).find(i => i.silent && i.silent.provisionalId === rec.id);
+      if (inc) {
+        clearInterval(watch); silentFor = inc.id; picked = inc.id; btn.disabled = false;
+        say(`The hospital desk received alert ${inc.id} at ${fmt(inc.receivedAt)}: "${inc.notes}". The server raised it ${Math.round((inc.receivedAt - inc.silent.lastBeatAt) / 1000)} s after the last heartbeat; it is in 02 Incoming on the right. Press Show crash record to see what it holds. In the rider app, Revive phone ends this demo.`);
+        if (!$("crashRecord").hidden) showRecord();
+      } else if (Date.now() > until) { clearInterval(watch); btn.disabled = false; say("No alert from the server yet. Keep the hospital desk open and try Refresh in the crash record."); }
+    }, 1000);
+  };
+  const VIA = { app: "the rider's phone (SOS after the countdown)", sms: "SMS from the rider's phone (no data)", device: "the crash unit on the bike", bystander: "a bystander's report", provisional: "the server itself: the phone went silent after the impact" };
+  // The latest reading and the range of the readings around it (lib/wearable.js liveView, the same as the desk): the
+  // range always includes the latest reading. The SOS's own 60 s figures are named as such: live readings after the
+  // SOS change the latest value but not them.
+  function hrText(v) {
+    const W = window.RRWearable, who = v.source === "simulated" ? "SIMULATED band (demo data)" : (v.device || "band");
+    if (!W) return `${who}: latest ${v.hrNow ?? "?"} bpm`;
+    const lv = W.liveView(v, Date.now());
+    if (lv.hr == null) return `${who}: no reading`;
+    return [`${who}: latest ${lv.hr} bpm at ${fmt(lv.at)}`,
+      lv.recentN ? `last 60 s of readings ${lv.recentMin}–${lv.recentMax} bpm` : null,
+      lv.hrMin != null ? `60 s before the SOS ${lv.hrMin}–${lv.hrMax} bpm` : null].filter(Boolean).join("; ");
+  }
+  function rows(i) {
+    const d = i.detector || {}, b = i.blackbox, v = i.vitals, s = i.silent, a = i.activation, h = i.handover, p = i.patient;
+    const no = "not sent";
+    return [
+      ["Alert", `${i.id}${i.synthetic ? " (TEST)" : ""} · status ${i.status}`],
+      ["Raised by", VIA[i.via] || i.via],
+      ["Crash time", fmt(i.t)], ["Received", fmt(i.receivedAt)],
+      ["Location", Number.isFinite(i.lat) ? `${i.lat.toFixed(5)}, ${i.lon.toFixed(5)}` : null],
+      ["Peak g", d.peakG != null ? `${d.peakG} g` : null],
+      ["Speed before impact", d.speedBeforeKmh != null ? `${d.speedBeforeKmh} km/h${d.speedSource === "blackbox" ? " (from the black box)" : ""}` : null],
+      ["Tilt after impact", d.tiltDeg != null ? `${d.tiltDeg}°` : null],
+      ["Helmet", h && h.mechanism && h.mechanism.helmetText ? h.mechanism.helmetText : typeof i.helmet === "boolean" ? (i.helmet ? "helmet worn" : "no helmet") : "unknown: nobody said"],
+      ["Severity", i.severity + (s ? " (assumed: the phone went silent, so the real severity is unknown)" : "")],
+      ["Suggested trauma-team response", a ? `${a.label}${a.reasons && a.reasons.length ? ": " + a.reasons.map(r => r.text).join("; ") : ""}` : null],
+      ["Hospital and ETA", i.hospitalName ? `${i.hospitalName} · ${i.etaMin ?? "?"} min ${i.etaSource === "road" ? "by road" : "(straight-line estimate)"} · ${i.plan === "stabilise_then_transfer" ? "stabilise, then transfer" : "direct"}` : null],
+      ["Hospitals asked", Array.isArray(i.requests) && i.requests.length ? i.requests.map(r => `${r.hospitalName} (${r.role}): ${r.state}`).join("; ") : null],
+      ["108 ambulance", i.ambulance && i.ambulance.unitId ? `SIMULATED unit ${i.ambulance.unitId} from ${i.ambulance.baseName}` : null],
+      ["ATMIST handover (short, for SMS)", h && h.short ? h.short : null],
+      ["Black box", b && Array.isArray(b.s) ? `last ${Math.round(-b.s[0][0] / 1000)} s of phone g-force and speed, ${b.hz} readings/s${b.peakG != null ? `, peak ${b.peakG} g` : ""}${b.speedBeforeKmh != null ? `, ${b.speedBeforeKmh} km/h just before` : ""}${b.impactDt != null ? `, impact at ${(b.impactDt / 1000).toFixed(1)} s` : ""}` : (s ? "none: only the phone's own SOS carries it, and this phone went silent" : null)],
+      ["Wearable heart rate", v ? hrText(v) : null],
+      ["Rider details", p ? [p.name, p.age ? "age " + p.age : null, p.blood ? "blood " + p.blood : null, p.conditions].filter(Boolean).join(", ") + " (from the rider's saved profile)" : i.blood ? `blood ${i.blood}` : (s ? "none: the impact record carries nothing personal" : "none: no profile saved")],
+      ["Phone went silent", s ? `impact ${fmt(s.impactAt)}, last heartbeat ${fmt(s.lastBeatAt)} (${s.beats} heartbeat${s.beats === 1 ? "" : "s"}), alert raised ${Math.round((i.receivedAt - s.lastBeatAt) / 1000)} s after it${s.demoSilentSec ? ` · DEMO timing: ${s.demoSilentSec} s silence window instead of 30 s` : ""}${s.mergedAt ? ` · the rider's own SOS joined it at ${fmt(s.mergedAt)}` : ""}` : null],
+      ["Nearby helpers", i.helpers ? `notified ${i.helpers.notified}, going ${i.helpers.going}${i.helpers.simulated ? ` (${i.helpers.simulated} SIMULATED)` : ""}; the desk gets these counts only, never who or where the helpers are` : null],
+      ["Rider says OK", i.riderOk ? `${fmt(i.riderOk.at)}${i.riderOk.late ? " (arrived after the alert was raised; the desk calls back before standing down)" : ""}` : null],
+      ["Notes", i.notes],
+    ].map(([k, val]) => `<dt>${esc(k)}</dt><dd${val == null || val === "" ? ' class="none"' : ""}>${esc(val == null || val === "" ? no : val)}</dd>`).join("");
+  }
+  async function showRecord() {
+    const list = await alerts(), pick = $("recPick");
+    if (!list.length) { pick.innerHTML = ""; $("recBody").innerHTML = `<p class="mute">No alert yet. Run steps 1–2, or press <b>Phone dies after impact</b>.</p>`; return; }
+    // The current alert: the one picked, else the newest of the rider's last SOS and the phone-went-silent demo, else the newest.
+    let act = null; try { act = JSON.parse(localStorage.rrActiveSos || "null"); } catch {}
+    const mine = list.filter(i => i.id === silentFor || (act && act.token && i.token === act.token)).sort((x, y) => y.receivedAt - x.receivedAt);
+    const cur = list.find(i => i.id === picked) || mine[0] || list[0];
+    picked = cur.id;
+    pick.innerHTML = list.slice(0, 30).map(i => `<option value="${esc(i.id)}"${i.id === cur.id ? " selected" : ""}>${esc(i.id)} · ${fmt(i.receivedAt)} · via ${esc(i.via)}</option>`).join("");
+    $("recBody").innerHTML = `<dl>${rows(cur)}</dl>
+      <h3 style="margin:12px 0 0;font-size:15px">Timeline the desk sees</h3><ol class="tl">${(cur.timeline || []).map(e => `<li>${esc(fmt(e.at))} ${esc(e.what)}</li>`).join("")}</ol>
+      <details style="margin-top:10px"><summary>Raw alert as the desk receives it (JSON)</summary><pre>${esc(JSON.stringify(cur, null, 2))}</pre></details>`;
+  }
+  // ---- Nearby helpers, SIMULATED: opted in through the desk frame's own API (the same endpoints a real helper's phone
+  // uses) and labelled SIMULATED on the helper's screen, on the desk and in the crash record ----
+  const SIM_KEY = "rrSimHelpers";
+  const sims = () => { try { return JSON.parse(localStorage.getItem(SIM_KEY) || "[]"); } catch { return []; } };
+  const apiPost = (path, b) => { let w = null; try { w = $("hospFrame").contentWindow; } catch {} return (w && w.fetch ? w.fetch.bind(w) : fetch)(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(r => r.json()); };
+  const sayH = t => { $("helpLive").textContent = t; };
+  const demoSpot = () => { let v = null; try { v = rider.contentWindow.document.getElementById("demoLoc").value; } catch {} const [lat, lon] = String(v || "20.2997,85.8626").split(",").map(Number); return { lat, lon }; };
+  const syncHelp = () => { const on = sims().length > 0; $("helpGo").disabled = !on; $("helpView").disabled = !on; };
+  $("helpAdd").onclick = async () => {
+    const c = demoSpot(), out = [];
+    try { for (const m of [400, 1100, 1700, 3500]) { const r = await apiPost("api/helpers", { lat: c.lat + m / 110574, lon: c.lon, trained: m === 400, simulated: true }); if (r.id) out.push({ id: r.id, key: r.key, expiresAt: r.expiresAt }); } }
+    catch (e) { return sayH("Could not add helpers: " + e.message + "."); }
+    localStorage.setItem(SIM_KEY, JSON.stringify(out)); syncHelp();
+    sayH(out.length ? `${out.length} SIMULATED helpers opted in. Now run steps 1–2: the desk row shows "Nearby helpers: notified 3" (the one 3.5 km away is outside the 2 km radius).` : "Could not add helpers (simulated helpers may be off on this server).");
+  };
+  $("helpGo").onclick = async () => {
+    const h = sims()[0]; if (!h) return;
+    const box = await apiPost(`api/helpers/${h.id}/inbox`, { key: h.key }).catch(() => ({}));
+    const n = (box.notices || []).find(n => n.state === "open");
+    if (!n) return sayH("The nearest SIMULATED helper has no open notice yet: run steps 1–2 first, at the same demo location.");
+    const g = await apiPost(`api/helpers/${h.id}/going`, { key: h.key, notice: n.id }).catch(e => ({ error: e.message }));
+    sayH(g.state === "going" ? `The nearest SIMULATED helper (about ${(n.distanceM / 1000).toFixed(1)} km away) tapped I'm going and got the exact place and a directions link; the desk row now shows "going 1".` : "Could not: " + (g.error || "unknown error") + ".");
+  };
+  $("helpView").onclick = () => left("helper.html?sim=1");
+  syncHelp();
+  $("recPick").onchange = e => { picked = e.target.value; showRecord(); };
+  $("recRefresh").onclick = () => showRecord();
+  $("recBtn").onclick = () => {
+    const sec = $("crashRecord"), open = sec.hidden;
+    sec.hidden = !open; $("recBtn").setAttribute("aria-expanded", String(open)); $("recBtn").textContent = open ? "Hide crash record" : "Show crash record";
+    if (open) { picked = null; showRecord(); sec.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  };
+  $("resetDemo").onclick = () => {
+    if (!confirm("Clear all demo data in this browser?")) return;
+    localStorage.removeItem("fallguard-demo-db-v1"); localStorage.removeItem("rrActiveSos"); localStorage.removeItem("rrSimHelpers");
+    try { new BroadcastChannel("fallguard-demo").postMessage({ type: "reset" }); } catch {}
+    location.reload();
+  };
+})();
+</script>
+</body></html>
